@@ -1,0 +1,48 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project Sdk="Microsoft.NET.Sdk.BlazorWebAssembly">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <DisableImplicitFSharpCoreReference>true</DisableImplicitFSharpCoreReference>
+    <PublishTrimmed>false</PublishTrimmed>
+    <IsTrimmable>false</IsTrimmable>
+    <PackAsTool>true</PackAsTool>
+    <BlazorEnableCompression>false</BlazorEnableCompression>
+    <RunAOTCompilation>false</RunAOTCompilation>
+    <AutoGenerateBindingRedirects>true</AutoGenerateBindingRedirects>
+    <WasmBuildNative>true</WasmBuildNative>
+    <ScanForPInvokes>true</ScanForPInvokes>
+    <LocalAdaptify>true</LocalAdaptify>
+  </PropertyGroup>
+  <ItemGroup>
+    <None Include="paket.references" />
+    <Compile Include="MeshData.fs" />
+    <Compile Include="Query.fs" />
+    <Compile Include="CameraModel.fs" />
+    <Compile Include="CameraModel.g.fs" />
+    <Compile Include="OrbitController.fs" />
+    <Compile Include="Model.fs" />
+    <Compile Include="Model.g.fs" />
+    <Compile Include="LineShader.fs" />
+    <Compile Include="Primitives.fs" />
+    <Compile Include="Messages.fs" />
+    <Compile Include="UpdateHelpers.fs" />
+    <Compile Include="Update.fs" />
+    <Compile Include="MeshShaders.fs" />
+    <Compile Include="MeshView.fs" />
+    <Compile Include="OutlineView.fs" />
+    <Compile Include="SceneGraph.fs" />
+    <Compile Include="GuiPanes.fs" />
+    <Compile Include="GuiTopBar.fs" />
+    <Compile Include="GuiOverlays.fs" />
+    <Compile Include="View.fs" />
+    <Compile Include="ShaderCache.fs" />
+    <Compile Include="Program.fs" />
+  </ItemGroup>
+  
+  
+  <Target Name="PostBuild" AfterTargets="PostBuildEvent">
+    <Exec Command="dotnet fshadeaot &quot;$(ProjectDir)bin/$(ConfigurationName)/net8.0/Superprojekt.dll&quot; --verbose" />
+  </Target>
+  
+  <Import Project="..\..\.paket\Paket.Restore.targets" />
+</Project>
