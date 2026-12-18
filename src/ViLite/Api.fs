@@ -1,4 +1,4 @@
-namespace Superprojekt
+namespace ViLite
 
 module Http =
     let client = new System.Net.Http.HttpClient()

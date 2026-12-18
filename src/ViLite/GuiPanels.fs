@@ -1,4 +1,4 @@
-namespace Superprojekt
+namespace ViLite
 
 open FSharp.Data.Adaptive
 open Aardvark.Dom

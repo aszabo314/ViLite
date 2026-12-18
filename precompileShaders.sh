@@ -6,7 +6,7 @@ cd tmp
 npm init -y
 npm install puppeteer
 
-dotnet run --project ../src/Superserver/Superserver.fsproj --urls "http://localhost:5432" 2>&1 | tee ./myserver.log &
+dotnet run --project ../src/ViLiteServer/ViLiteServer.fsproj --urls "http://localhost:5432" 2>&1 | tee ./myserver.log &
 SERVER_PID=$!
 echo "started server with pid $SERVER_PID"
 
@@ -17,8 +17,8 @@ done
 
 echo "server running"
 
-cp ../src/Superserver/precompile.js ./index.js
-node index.js > ../src/Superprojekt/ShaderCache.fs
+cp ../src/ViLiteServer/precompile.js ./index.js
+node index.js > ../src/ViLite/ShaderCache.fs
 
 kill -9 $(lsof -t -i :5432)
  

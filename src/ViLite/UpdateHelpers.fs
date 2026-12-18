@@ -1,8 +1,8 @@
-namespace Superprojekt
+namespace ViLite
 
 open Aardworx.WebAssembly
 open Aardvark.Dom
-open Superprojekt
+open ViLite
 open Lightsim
 
 module UpdateHelpers =

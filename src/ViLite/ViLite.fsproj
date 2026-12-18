@@ -43,7 +43,7 @@
   </ItemGroup>
 
   <Target Name="PostBuild" AfterTargets="PostBuildEvent">
-    <Exec Command="dotnet fshadeaot &quot;$(ProjectDir)bin/$(ConfigurationName)/net8.0/Superprojekt.dll&quot; --verbose" />
+    <Exec Command="dotnet fshadeaot &quot;$(ProjectDir)bin/$(ConfigurationName)/net8.0/ViLite.dll&quot; --verbose" />
   </Target>
   
   <Import Project="..\..\.paket\Paket.Restore.targets" />

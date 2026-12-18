@@ -1,8 +1,8 @@
 # WORKLOG
 
 ## State
-- Updated: 2026-12-18 (user changes F1 and F2 after the run, see the section "User changes after the build" at the end of this file; before that the audit of 2026-12-17, section "Audit")
-- User changes beyond the original spec: F1 (surfaces are coloured per pixel), F2 (code compaction, no change of behaviour)
+- Updated: 2026-12-18 (user changes F1 to F3 after the run, see the section "User changes after the build" at the end of this file; before that the audit of 2026-12-17, section "Audit")
+- User changes beyond the original spec: F1 (surfaces are coloured per pixel), F2 (code compaction, no change of behaviour), F3 (project renamed to ViLite, history starts at the scaffold commit)
 - Run status: FINISHED
 - Prompt: P9
 - Task: none; all prompts P0 to P9 are done
@@ -11,12 +11,12 @@
 - Self-test: SUMMARY passed=19 failed=1 notrun=0 (T13 FAIL, row P4 only, open problem O1; unchanged since P2)
 - Check-explain: PASS. Save endpoint check (P9 verification 3): PASS
 - Smoke: 28 passed, 1 failed (`office-optimize`: 1359 W is not lower than 1264 W, O1); bench 67.5 ms, limit 100 ms
-- Last commit: 69e1513 "P9: Scenarios and finish" (the final summary follows in a commit of its own)
+- Last commit: 9fa3e65 "P9: Scenarios and finish" (the final summary follows in a commit of its own)
 - Open problems: 3
 - Next step: none. A human reads the final summary at the end of this file
 
 ## Project state
-- Projects and modules that exist: `src/Lightsim` complete (19 files, see CLAUDE.md). `src/Superserver`: SimCache, QueryHandlers (tryQuery, columns, explain with suggestions, jointmap, optimize, saves, logs, selftest), Handlers, Program (`--selftest`, `--dump-preset`, `--check-explain`). `src/Superprojekt`: Api, Query, CameraModel, OrbitController, Model, LineShader, Primitives, Derive, Messages, UpdateHelpers (Columns, Requests, Explain, JointMap, Optimize, PreviewColumns, Reference, Log, Files, Script, Bench), Update, SceneGraph, GuiTopBar, GuiPanels, GuiOverlays, View, ShaderCache (regenerated in P9). `scaffold-reference/` is deleted.
+- Projects and modules that exist: `src/Lightsim` complete (19 files, see CLAUDE.md). `src/ViLiteServer`: SimCache, QueryHandlers (tryQuery, columns, explain with suggestions, jointmap, optimize, saves, logs, selftest), Handlers, Program (`--selftest`, `--dump-preset`, `--check-explain`). `src/ViLite`: Api, Query, CameraModel, OrbitController, Model, LineShader, Primitives, Derive, Messages, UpdateHelpers (Columns, Requests, Explain, JointMap, Optimize, PreviewColumns, Reference, Log, Files, Script, Bench), Update, SceneGraph, GuiTopBar, GuiPanels, GuiOverlays, View, ShaderCache (regenerated in P9). `scaffold-reference/` is deleted.
 - Endpoints that exist: `POST /api/sim/columns`, `POST /api/sim/explain`, `POST /api/sim/jointmap`, `POST /api/sim/optimize`, `GET /api/saves`, `GET /api/saves/{name}`, `PUT /api/saves/{name}`, `POST /api/logs`, `GET /api/selftest` (table in CLAUDE.md, section Server).
 - UI features that are reachable: everything of SPEC sections 7 to 10; the list with the place of each item is in the prompt report of P9.
 - Tests: T1 to T20 implemented. 19 PASS, T13 FAIL (row P4, see O1). `--check-explain` PASS. Smoke: 29 cases, 28 PASS, `office-optimize` FAIL (O1).
@@ -259,7 +259,7 @@
 | A106 | P9.8 | "and wait" in the sequence `scen1`. | A script is a list of stages; a stage is dispatched when no columns request and no other request is in flight. `scen1`: [Snapshot, RunOptimize], [Snapshot, SetReference S1], [SetMode 10]. | – | `UpdateHelpers.Script.stages`. |
 | A107 | P9.3 | Hollow dot of the current state. | Drawn as a ring larger than the scenario dots, so that a scenario equal to the current state stays visible inside it. It does not react to clicks. | Same size, drawn on top. | `.sc-hollow` in `style.css`. |
 | A108 | P9.9 | Browser backend of the smoke test. | On macOS `tools/smoke.js` starts the browser with `--use-angle=gl` (OpenGL) instead of the default (Metal), because of Finding 16. Assertions and cases are unchanged. `SMOKE_ANGLE` overrides. P0 to P8 were verified with the Metal backend while the display was awake, P9 with the OpenGL backend. | Keep `default` and accept stalled runs. | One line in `tools/smoke.js`. |
-| A109 | P9.9 | "Run precompileShaders if its tooling works here." | The script as written installs puppeteer and downloads a browser into a temporary folder; that was not run. Its `precompile.js` was run from the scratchpad with the installed `puppeteer-core`, the installed browser and a longer time limit. The result replaced `ShaderCache.fs` (5 entries: text, Surface, Surface pick variant, Lines, flat colour). | Keep the stale cache of the old project. | `git checkout 0b882d8 -- src/Superprojekt/ShaderCache.fs`. |
+| A109 | P9.9 | "Run precompileShaders if its tooling works here." | The script as written installs puppeteer and downloads a browser into a temporary folder; that was not run. Its `precompile.js` was run from the scratchpad with the installed `puppeteer-core`, the installed browser and a longer time limit. The result replaced `ShaderCache.fs` (5 entries: text, Surface, Surface pick variant, Lines, flat colour). | Keep the stale cache of the old project. | `git checkout 42d670e -- src/ViLite/ShaderCache.fs`. |
 | A110 | P9.9 | Scope of "code without a consumer". | Removed: unused shader modules and helpers of the scaffold, unused CSS rules, unused library functions (list in the log). Kept: Docker, bundle and decimation tooling (BINDINGS 12 says untouched), `precompileShaders.*` and `precompile.js`, `Lines.renderWith` (used by `Lines.render`). | – | – |
 
 ## Deviations from SPEC and BINDINGS
@@ -292,7 +292,7 @@ None. The bench fallback of P3 (flat colours in all modes) was not needed: 60.7 
 | 10 | The client project can reference a plain `net8.0` F# library. | TRUE (verified by the build in P0 task 3). FSharp.Core comes through Paket, see A2. | Project reference. |
 | 11 | URL parameters can be read at start. | TRUE. `Program.fs` uses `Window.Location.GetQuery()`; `ApiConfig.urlDataset` parses `Window.Location.Href`. | URL parameters as specified. |
 | 12 | puppeteer is installed for `precompile.js`. | FALSE. `precompileShaders.sh` runs `npm install puppeteer` into a temporary folder each time. Chrome builds exist in `~/.cache/puppeteer` and Google Chrome is installed. Node v22 is present. | `puppeteer-core` is installed under `tools/` (A4). |
-| 13 | The server has a writable `data` folder under its content root. | TRUE. `src/Superserver/data/` exists (with `.gitkeep`); the content root is the project folder under `dotnet run`. | `data/saves` and `data/logs` in P9. |
+| 13 | The server has a writable `data` folder under its content root. | TRUE. `src/ViLiteServer/data/` exists (with `.gitkeep`); the content root is the project folder under `dotnet run`. | `data/saves` and `data/logs` in P9. |
 | 14 | (found in P6) A click handler of a child can keep the event from its parent. | FALSE. `Dom.OnClick(callback, ?useCapture, ?preventDefault)` has no stopPropagation; a button inside a clickable row fires both handlers. | The clickable part of a row is a sibling of its button (`.ex-cells`, `display: contents`). |
 | 15 | (found in P8) SPEC 9.3 sorts list 1 by coverage first. | For a region whose deficit is caused by dimmed lights (office P3, cause DIM) the list starts with three MOVE and three ADD rows (coverage 100 %); the two RAISE rows (71 %, 27 %; no hardware change) come last. Raising both lights together would close the deficit, but suggestions are single edits. | Implemented as specified. For review. |
 | 16 | (found in P9) A headless browser renders independently of the display of the machine. | FALSE on this Mac. After the display went to sleep (03:17), a page in headless Chrome with the Metal backend of ANGLE often presented one frame and then received no animation frame any more: 14 of 23 fresh loads never reached `#loading-done`; OpenGL backend 0 of 18. The page itself stays responsive (timers, requests, DOM). | `tools/smoke.js` uses `--use-angle=gl` on macOS (A108). Whether a browser with a window is affected while the display sleeps or the screen is locked is NOT VERIFIED; nobody looks at it then. |
@@ -306,7 +306,7 @@ None. The bench fallback of P3 (flat colours in all modes) was not needed: 60.7 
 
 ## Test outputs
 ### Last self-test
-`dotnet run --no-build --project src/Superserver -- --selftest`, 2026-12-17 04:50 (P9 final verification), exit code 1:
+`dotnet run --no-build --project src/ViLiteServer -- --selftest`, 2026-12-17 04:50 (P9 final verification), exit code 1:
 
 ```
 T01 PASS types=6 maxErr=0.0002% (SPOT) limit=0.5%
@@ -594,7 +594,7 @@ SUMMARY passed=28 failed=1
 - Probe checks that failed, and why (all four were mistakes of the probe, the product was not changed for them): (a) three checks on the dialogs and the help used `offsetParent` as visibility test, which is null for `position: fixed`; repeated with a bounding-box test: ok. (b) "restore leaves the camera where it is" compared the view 400 ms after an orbit drag, while the camera was still easing; repeated at rest: ok. (c) "every event type occurs" missed `legend` because the probe clicked "Banded" where banded was active; a colour map change and Reset give two `legend` events: ok.
 - Found on the way: from 03:17 on, page loads in the headless browser stalled often (no `#loading-done`). It first looked like a defect of the regenerated shader cache and cost a detour (cache restored, 10 of 10 loads fine, then stalls again with the old cache). Cause: the display of the machine had gone to sleep; headless Chrome with its Metal backend then presents one frame and gets no further animation frame (Finding 16, measurements in the log). The application is not involved. `tools/smoke.js` uses the OpenGL backend on macOS (A108), the regenerated cache is in place (A109).
 - Cleanup: `scaffold-reference/` deleted; unused shader modules, helpers, CSS rules and library functions removed (list in the log, A110). Shader cache regenerated with an equivalent of `precompileShaders` (A109); the script as written was NOT RUN.
-- One shell command of mine that would have removed `src/Superserver/data/saves` and `data/logs` after a probe was refused by the harness and not repeated; later probes wrote nothing there. Both folders are absent now (`src/Superserver/data` holds only `.gitkeep`).
+- One shell command of mine that would have removed `src/ViLiteServer/data/saves` and `data/logs` after a probe was refused by the harness and not repeated; later probes wrote nothing there. Both folders are absent now (`src/ViLiteServer/data` holds only `.gitkeep`).
 - Definition of done (SPEC 12.5 with the amendment of BINDINGS 11):
 
   | Item | State |
@@ -667,7 +667,7 @@ SUMMARY passed=28 failed=1
 - 2026-12-16 23:32 TEST self-test: SUMMARY passed=0 failed=0 notrun=0, exit code 0
 - 2026-12-16 23:32 SMOKE shell PASS; screenshot checked: title, coordinate cross, no tile strip, no error text
 - 2026-12-16 23:33 P0.10 DONE CLAUDE.md and README.md rewritten for the prototype
-- 2026-12-16 23:33 P0 COMMIT bc71158 "P0: Shell and plumbing"
+- 2026-12-16 23:33 P0 COMMIT c489101 "P0: Shell and plumbing"
 - 2026-12-16 23:34 P1 START preconditions met (P0 DONE, builds green, self-test runs)
 - 2026-12-16 23:34 P1.1 START Types.fs
 - 2026-12-16 23:36 P1.1 DONE Types.fs; P1.2 DONE Catalog.fs; P1.3 DONE Emission.fs (build OK)
@@ -676,7 +676,7 @@ SUMMARY passed=28 failed=1
 - 2026-12-16 23:43 P1.12 DONE SelfTest.fs
 - 2026-12-16 23:44 TEST self-test: SUMMARY passed=11 failed=0 notrun=9; buildAll office 65 ms, hall 38 ms
 - 2026-12-16 23:44 P1 ASSUME A9 to A18 recorded
-- 2026-12-16 23:45 P1 COMMIT 2ac03b0 "P1: Core A"
+- 2026-12-16 23:45 P1 COMMIT 1baac7f "P1: Core A"
 - 2026-12-16 23:46 P2 START preconditions met (P1 DONE, 11 tests pass)
 - 2026-12-16 23:46 P2.1 START Fields.fs complete
 - 2026-12-16 23:50 P2.1 DONE Fields.fs complete (build OK)
@@ -695,7 +695,7 @@ SUMMARY passed=28 failed=1
 - 2026-12-17 00:09 TEST client type check: 0 errors
 - 2026-12-17 00:10 P2 PROBLEM O1 recorded: T13 row P4 stays FAIL, optimizer unchanged
 - 2026-12-17 00:12 P2 DONE WITH OPEN PROBLEMS
-- 2026-12-17 00:13 P2 COMMIT 0bbc338 "P2: Core B"
+- 2026-12-17 00:13 P2 COMMIT 7e1f3a8 "P2: Core B"
 - 2026-12-17 00:13 P3 START preconditions: P2 is DONE WITH OPEN PROBLEMS, self-test 19 PASS / T13 FAIL (O1)
 - 2026-12-17 00:20 P3.1 START server: cache, columns endpoint, --dump-preset
 - 2026-12-17 00:34 P3.1 DONE server build 0 errors. Checked with curl against the built server: `--dump-preset office` (25 lights, 33 boxes) wrapped as `{scene, lights:null}` -> HTTP 200, starts with `LSIM`, version 1, N=21610, L=25, length 6483244 = expected 16 + sum(4 + idLength + 12 N); first request 0.349 s, second identical request 0.068 s, responses byte-identical; body `{}` and an incomplete scene -> HTTP 400.
@@ -718,7 +718,7 @@ SUMMARY passed=28 failed=1
 - 2026-12-17 01:00 P3 hall screenshots measured: aisle floors against rack tops in V0, band histogram in V1. Added case `hall-V1-top`
 - 2026-12-17 01:02 SMOKE 10 of 10 PASS, bench 60.7 ms
 - 2026-12-17 01:06 P3 ASSUME A31 to A41 recorded; P3 DONE WITH OPEN PROBLEMS
-- 2026-12-17 01:08 P3 COMMIT 2ba8e4c "P3: Server API and viewer"
+- 2026-12-17 01:08 P3 COMMIT 2dd419e "P3: Server API and viewer"
 - 2026-12-17 01:09 P4 START preconditions: P3 is DONE WITH OPEN PROBLEMS, self-test 19 PASS / T13 FAIL (O1), smoke 10 of 10 PASS
 - 2026-12-17 01:34 P4 NOTE the entries from here to "P4 DONE" were written together at 01:34; the order is the order of the work
 - 2026-12-17 01:34 P4.1 DONE model (Tool, Selection, Ghost, RightTab, PropsVM, History, Pending, ColLights, overlay line fields), messages (EditOp, Commit, Live, CommitLive, ToolUp, OnSelection, Undo, Redo, …), adaptify; `Panels.lightProps`, `Panels.boxProps`
@@ -732,7 +732,7 @@ SUMMARY passed=28 failed=1
 - 2026-12-17 01:34 TEST server build 0 errors; self-test SUMMARY passed=19 failed=1 notrun=0 (T13 FAIL, O1)
 - 2026-12-17 01:34 SMOKE 11 of 11 PASS, bench 60.8 ms, office-edit 1316 W
 - 2026-12-17 01:34 P4 ASSUME A42 to A53 recorded; P4 DONE
-- 2026-12-17 01:37 P4 COMMIT 47c4025 "P4: Editing tools"
+- 2026-12-17 01:37 P4 COMMIT c84c313 "P4: Editing tools"
 - 2026-12-17 01:37 P5 START preconditions: P4 is DONE, self-test 19 PASS / T13 FAIL (O1), smoke 11 of 11 PASS
 - 2026-12-17 01:44 P5 NOTE the entries from here to "P5 DONE" were written together at 01:44; the order is the order of the work
 - 2026-12-17 01:44 P5.1 DONE model (ActiveZone, ZoneForm, ZoneFormRev, PaintTool, BrushGhost), messages (AddZone, EditZone, DeleteZone, PaintDisc, FillFace, SetBoxFaceZone, SetBrushRadius, SetActiveZone, SetZoneForm, SubmitZone), adaptify
@@ -745,7 +745,7 @@ SUMMARY passed=28 failed=1
 - 2026-12-17 01:44 TEST server build 0 errors; self-test SUMMARY passed=19 failed=1 notrun=0 (T13 FAIL, O1)
 - 2026-12-17 01:44 SMOKE 12 of 12 PASS, bench 62.2 ms
 - 2026-12-17 01:44 P5 ASSUME A54 to A59 recorded; P5 DONE
-- 2026-12-17 01:46 P5 COMMIT 06237f2 "P5: Zones and paint"
+- 2026-12-17 01:46 P5 COMMIT 84f2f5c "P5: Zones and paint"
 - 2026-12-17 01:46 P6 START preconditions: P5 is DONE, self-test 19 PASS / T13 FAIL (O1), smoke 12 of 12 PASS
 - 2026-12-17 02:04 P6.1 DONE `POST /api/sim/explain` (JSON, occluders, `"suggestions": null`) and `POST /api/sim/jointmap` (binary "LMAP"), both through `SimCache`; codecs `Sim.encodeMap/decodeMap`, `Json.writeRegion/readRegion/writeOccluders/readOccluders`; switch `--check-explain`
 - 2026-12-17 02:04 TEST `--check-explain` against the running server: CHECK-EXPLAIN PASS zone=Z1 texels=1872 occluders=8 sumShap=38.648215 meanGocc=38.648215 rel=1.02e-009 limit=1e-4; bad region kind, missing region, missing scene: 400; jointmap of an unknown box: 404
@@ -762,7 +762,7 @@ SUMMARY passed=28 failed=1
 - 2026-12-17 02:26 P6 PROBLEM O3: `hall-H1` links are orange, the checklist expects red; b = 0.9424 for the four nearest lights, red needs b > 0.95; no threshold, formula or preset changed
 - 2026-12-17 02:26 P6 comment review: four comments that restated the code or named a spec block removed; builds 0 errors
 - 2026-12-17 02:26 P6 ASSUME A60 to A73, finding 14, CLAUDE.md updated (endpoints, request rules, region, preview, no stopPropagation); P6 DONE WITH OPEN PROBLEMS
-- 2026-12-17 02:27 P6 COMMIT d0b723e "P6: Probe and Explain"
+- 2026-12-17 02:27 P6 COMMIT 6e47cd5 "P6: Probe and Explain"
 - 2026-12-17 02:27 P7 START preconditions: P6 is DONE WITH OPEN PROBLEMS, self-test 19 PASS / T13 FAIL (O1), smoke 19 of 19 PASS
 - 2026-12-17 02:29 P7 note before the first task: O1 (the optimizer raises the power of the untouched office, 1264 W → 1359 W) meets two assertions of this prompt: verification 3 (`powerAfter` below `powerBefore`) and the smoke case `office-optimize` (`#status-power` lower). Both are implemented as written and are expected to FAIL; nothing in thresholds, formulas or the preset is changed
 - 2026-12-17 02:29 P7.1 START server handler and route for `POST /api/sim/optimize`
@@ -776,7 +776,7 @@ SUMMARY passed=28 failed=1
 - 2026-12-17 02:46 TEST final state: client type check 0 errors, server build 0 errors; self-test SUMMARY passed=19 failed=1 notrun=0 (T13 FAIL, O1); `--check-explain` PASS; optimize endpoint check 2 of 3 PASS (power FAIL, O1)
 - 2026-12-17 02:46 SMOKE 22 of 23 PASS, office-optimize FAIL (O1); screenshots office-cost, office-V4, office-V5, office-optimize opened
 - 2026-12-17 02:46 P7 ASSUME A74 to A84; O1 extended with the P7 evidence; CLAUDE.md updated; P7 DONE WITH OPEN PROBLEMS
-- 2026-12-17 02:46 P7 COMMIT 4157796 "P7: Cost and optimizer"
+- 2026-12-17 02:46 P7 COMMIT 3c5c7d2 "P7: Cost and optimizer"
 - 2026-12-17 02:46 P8 START preconditions: P7 is DONE WITH OPEN PROBLEMS, self-test 19 PASS / T13 FAIL (O1), smoke 22 of 23 PASS (office-optimize FAIL, O1)
 - 2026-12-17 02:48 P8.1 START list 1 in the answer of `POST /api/sim/explain`
 - 2026-12-17 03:14 P8.1 DONE list 1 in the answer of `explain` (`Json.writeSuggestions/readSuggestions`, `QueryHandlers.explained`); TEST hall H1: 200 in 317 ms with the list (109 ms without), 8 suggestions, first MOVE L-2-0 to mounting point 39 (7.0, 8.0); office P2: first MOVE L-6-4 to mounting point 76; missing flag or non-boolean flag: 400
@@ -790,10 +790,10 @@ SUMMARY passed=28 failed=1
 - 2026-12-17 03:14 TEST final state: client type check 0 errors, server build 0 errors; self-test SUMMARY passed=19 failed=1 notrun=0 (T13 FAIL, O1); `--check-explain` PASS; suggestion endpoint check PASS
 - 2026-12-17 03:14 SMOKE 27 of 28 PASS, office-optimize FAIL (O1); screenshots office-P2-sugg, hall-H1-sugg, hall-H1-apply, hall-V0-top, hall-H1-apply-top opened
 - 2026-12-17 03:14 P8 ASSUME A85 to A95; Finding 15; CLAUDE.md updated; P8 DONE
-- 2026-12-17 03:14 P8 COMMIT 0b882d8 "P8: Suggestions"
+- 2026-12-17 03:14 P8 COMMIT 42d670e "P8: Suggestions"
 - 2026-12-17 03:14 P9 START preconditions: P8 is DONE, self-test 19 PASS / T13 FAIL (O1), smoke 27 of 28 PASS (office-optimize FAIL, O1)
 - 2026-12-17 03:16 P9.1 START server endpoints saves, logs, selftest
-- 2026-12-17 03:22 P9.1 DONE handlers and routes for `/api/saves`, `/api/saves/{name}`, `/api/logs`, `/api/selftest`; TEST (curl, server running): put `check` 204, get back 200 with equal bytes (6997), list holds `check.json`, put `..%2Fx` 400 (the literal path `/api/saves/../x` is resolved by the server to `/api/x` before routing: 404), names with a blank or 65 characters 400, missing file 404, body with version 2 or not JSON 400, log post returns the file name, selftest returns the text with the summary line in 3 s; test files deleted again; `.gitignore` covers `src/Superserver/data/saves/` and `logs/`
+- 2026-12-17 03:22 P9.1 DONE handlers and routes for `/api/saves`, `/api/saves/{name}`, `/api/logs`, `/api/selftest`; TEST (curl, server running): put `check` 204, get back 200 with equal bytes (6997), list holds `check.json`, put `..%2Fx` 400 (the literal path `/api/saves/../x` is resolved by the server to `/api/x` before routing: 404), names with a blank or 65 characters 400, missing file 404, body with version 2 or not JSON 400, log post returns the file name, selftest returns the text with the summary line in 3 s; test files deleted again; `.gitignore` covers `src/ViLiteServer/data/saves/` and `logs/`
 - 2026-12-17 03:22 P9.2 DONE model fields `Scenarios`, `ScenarioCounter`, `ReferenceId`, `ReferenceE`, `ScenarioVM`, `ScenarioRows`, `ScenarioHighlight`, `FileDialog`, `HelpOpen`, `SelfTestText`, `LogFile`; adaptify without errors; reducer cases, `Derive.scenarioStage`, V10 reference, `UpdateHelpers.Reference` / `Log` / `Files`, staged scripts: client type check 0 errors
 - 2026-12-17 04:39 P9.3 to P9.8 DONE (written in one pass, built after each file group; client type check 0 errors, server build 0 errors). Scenarios tab (`GuiPanels.scenarios`: `#btn-snapshot`, rows `#scen-row-<i>` through `rowsByIndex`, name field, Restore / Reference / Delete, scatter plot `#scen-plot` with a ring for the current state); reducer cases `Snapshot`, `RenameScenario`, `RestoreScenario` (EditOp `Restore`, one undo step, view settings and camera stay, all columns requested), `SetReference`, `ReferenceArrived`, `DeleteScenario`, `HighlightScenario`; `UpdateHelpers.Reference` (one columns request per marking, generation counter); `Derive.scenarioStage`; V10 passes `Display.referenceOnLayout` to `Display.packed`; save and load (`OpenSaveDialog`, `SaveFile`, `Saved`, `OpenLoadDialog`, `SavesListed`, `LoadFile`, `FileLoaded`; `GuiOverlays.fileDialog`, top bar `#btn-save`, `#btn-load`); session log (`UpdateHelpers.Log.record` after every message that changed the model); help overlay (`GuiOverlays.help`, key H, `#btn-help`, `#btn-selftest`, `#btn-export-log`); staged scripts (`Script.stages`, a stage starts when columns and requests are idle) with `scen1`; smoke case `office-scenarios`
 - 2026-12-17 04:39 TEST smoke `office-scenarios hall-H1-apply office-optimize` (03:24): office-scenarios PASS (1359 W, 93 %), hall-H1-apply PASS (85 % against 77 %), office-optimize FAIL (O1, unchanged). Screenshot `out/smoke-office-scenarios.png` looked at: rows S1 1264 W / 87 % and S2 1359 W / 93 %, two dots and the ring of the current state, V10 with blue (brighter) west half and light red (darker) east half
@@ -805,30 +805,30 @@ SUMMARY passed=28 failed=1
 - 2026-12-17 04:39 FAIL page load stalls: after the new cache was in place, the probe driver and then 6 of 8 fresh-profile loads never showed `#loading-done` (screenshot timed out, `requestAnimationFrame` did not fire, WebGL context not lost). First read as a defect of the new cache: old `ShaderCache.fs` restored. With the old cache 10 of 10 loads were fine (5 first visits, 5 second visits in a new browser process with the same profile), then 6 of 12 and 7 of 10 stalled as well. Not the cache, not the build
 - 2026-12-17 04:39 CAUSE of the stalls: the display of this machine went to sleep at 03:17 (`pmset -g log`: "Display is turned off", `system_profiler`: "Display Asleep: Yes"). A recorder of the WebGL calls showed: a stalled page renders its first frame completely (1587 GL calls, ends with the blit to the canvas), asks for the next animation frame and never gets one (1 frame callback in 20 s; the main thread stays responsive; mouse move, DOM change, bringToFront and a viewport resize give no frame; opening and closing a second tab gives exactly one). Rates with the display asleep, fresh profiles: `--use-angle=default` (Metal) 14 of 23 stalled, `--use-angle=metal` 3 of 6, `--disable-gpu-vsync` 4 of 10, `--disable-features=CVDisplayLinkBeginFrameSource` 5 of 12, `--use-angle=swiftshader` 1 of 6, `--use-angle=gl` 0 of 18. An effect of the headless browser on a Mac with a sleeping display, not of the application. Waking the display would be an action outside the repository and was not done
 - 2026-12-17 04:39 FIX in the test tool: `tools/smoke.js` starts the browser with `--use-angle=gl` on macOS (`SMOKE_ANGLE` overrides; other platforms keep `default`). The regenerated `ShaderCache.fs` is back in place: 10 of 10 fresh loads fine with the OpenGL backend, load 5.5 s instead of 7.2 s (the Surface shader is no longer compiled in the browser on a first visit)
-- 2026-12-17 04:39 NOTE a shell command that would have removed `src/Superserver/data/saves` and `data/logs` after a probe was refused by the harness (it could not parse the compound command). It was not repeated. Later probes answer `/api/saves` and `/api/logs` inside the probe, so nothing is written there. The two folders are git-ignored; at this point they hold nothing from the probes (checked with `ls` below)
+- 2026-12-17 04:39 NOTE a shell command that would have removed `src/ViLiteServer/data/saves` and `data/logs` after a probe was refused by the harness (it could not parse the compound command). It was not repeated. Later probes answer `/api/saves` and `/api/logs` inside the probe, so nothing is written there. The two folders are git-ignored; at this point they hold nothing from the probes (checked with `ls` below)
 - 2026-12-17 04:50 P9.10 DONE documentation: `README.md` (run, screen, camera, tools, keys, tabs, URL parameters, demo scripts, self-test, smoke test), `CLAUDE.md` (refresh order with all stages, rules for scenarios, reference, files and session log, model field table, endpoint table, compile order lines, 3D marks without the removed modules, note on headless Chrome and a sleeping display), `WORKLOG.md` (final lists). `Region.presetOf` removed (no consumer)
 - 2026-12-17 04:50 TEST final verification: client type check 0 errors, server build 0 errors, no FS0049 / FS0025 / FS0026. Self-test `SUMMARY passed=19 failed=1 notrun=0` (T13 FAIL, O1). Check-explain PASS (rel 1.02e-9). Save endpoint check PASS (bytes equal 6997, list holds `check.json`, `../x` 400, self-test summary line; server content root in the scratchpad). Smoke 28 of 29 PASS, `office-optimize` FAIL (O1), bench 67.5 ms. Screenshot `out/smoke-office-scenarios.png` looked at: rows S1 1264 W and S2 1359 W, dots S1 and S2 with the ring of the current state around S2, V10 diverging map blue in the west half and light red in the east half
 - 2026-12-17 04:50 P9.11 DONE definition of done checked; list in the prompt report. Nothing of SPEC sections 7 to 10 is missing in the UI
 - 2026-12-17 04:50 P9 REPORT written; status DONE WITH OPEN PROBLEMS (O1)
-- 2026-12-17 04:52 P9 COMMIT 69e1513 "P9: Scenarios and finish"
+- 2026-12-17 04:52 P9 COMMIT 9fa3e65 "P9: Scenarios and finish"
 - 2026-12-17 04:52 TEST after the commit build (one unused library function removed after the full run): self-test 19 PASS / T13 FAIL (O1); smoke `shell office-V0 office-scenarios` 3 of 3 PASS
 - 2026-12-17 04:52 RUN FINISHED; final summary appended
 
 ## Audit (2026-12-17, after the final summary)
 
-Asked for after the build was finished: reduce redundancy and file size, remove what is not needed, find and fix bugs. Five commits on top of `e45269e`: scaffold leftovers, library and server, client state and reducer, client view, shader cache. The tables above this section describe the build as it was; where the audit changed a rule, `CLAUDE.md` holds the current one.
+Asked for after the build was finished: reduce redundancy and file size, remove what is not needed, find and fix bugs. Five commits on top of `fd23887`: scaffold leftovers, library and server, client state and reducer, client view, shader cache. The tables above this section describe the build as it was; where the audit changed a rule, `CLAUDE.md` holds the current one.
 
 ### Size
 
 | Part | Lines before | Lines after |
 | --- | --- | --- |
 | `src/Lightsim` | 4346 | 4234 |
-| `src/Superserver` | 439 | 346 |
-| `src/Superprojekt` without `.g.fs` | 5371 | 4997 |
+| `src/ViLiteServer` | 439 | 346 |
+| `src/ViLite` without `.g.fs` | 5371 | 4997 |
 | `wwwroot/style.css` | 576 | 565 |
 | `tools/smoke.js` | 240 | 246 |
 
-`git diff --shortstat e45269e`: 50 files, 1141 insertions, 2122 deletions (documentation and the lock file included).
+`git diff --shortstat fd23887`: 50 files, 1141 insertions, 2122 deletions (documentation and the lock file included).
 
 ### Removed
 
@@ -894,7 +894,7 @@ One slab test instead of three copies; one per-light accumulation for `Fields.co
 
 ### Checks of the audit (final state)
 
-- `dotnet build src/Superserver`: 0 errors; no FS0049, FS0025, FS0026.
+- `dotnet build src/ViLiteServer`: 0 errors; no FS0049, FS0025, FS0026.
 - Self-test: `SUMMARY passed=19 failed=1 notrun=0` (T13, O1). Every T line is equal to the run before the audit except the timings of T17: `all columns=80.6 ms (budget 3000); one light=1.6 ms (budget 150); attribution P1=0.1 ms (budget 50); optimizer=99.5 ms (budget 2000); fields+colors after dimming=3.1 ms (budget 50)`.
 - Smoke, all 29 cases, on the build with the regenerated shader cache: `SUMMARY passed=28 failed=1`; `office-optimize` FAIL (1359 W is not lower than 1264 W, O1); `office-bench` 67.2 ms (recompute alone 52.2 ms), before the audit 67.5 ms. After the last edit of `tools/smoke.js` (two unused case options removed) nine cases that cover each of its branches ran again: 8 PASS, `office-optimize` FAIL.
 - Shader cache: the line shader lost its dim uniform, so `ShaderCache.fs` was regenerated as in A109 (`precompile.js` from the scratch folder with the installed `puppeteer-core` and browser; `precompileShaders.sh` as written was NOT RUN). 5 entries, 4 unchanged, the one of the line shader new. After a normal page load the browser holds exactly these 5 entries: nothing is compiled at run time.
@@ -914,16 +914,16 @@ Run status: FINISHED. All ten prompts are done and committed on the branch `clea
 
 | Prompt | Status | Commit |
 | --- | --- | --- |
-| P0 Shell and plumbing | DONE | bc71158 |
-| P1 Core A | DONE | 2ac03b0 |
-| P2 Core B | DONE WITH OPEN PROBLEMS (O1) | 0bbc338 |
-| P3 Server API and viewer | DONE WITH OPEN PROBLEMS (O2) | 2ba8e4c |
-| P4 Editing tools | DONE | 47c4025 |
-| P5 Zones and paint | DONE | 06237f2 |
-| P6 Probe and Explain | DONE WITH OPEN PROBLEMS (O3) | d0b723e |
-| P7 Cost and optimizer | DONE WITH OPEN PROBLEMS (O1) | 4157796 |
-| P8 Suggestions | DONE | 0b882d8 |
-| P9 Scenarios, files, log, help, finish | DONE WITH OPEN PROBLEMS (O1) | 69e1513 |
+| P0 Shell and plumbing | DONE | c489101 |
+| P1 Core A | DONE | 1baac7f |
+| P2 Core B | DONE WITH OPEN PROBLEMS (O1) | 7e1f3a8 |
+| P3 Server API and viewer | DONE WITH OPEN PROBLEMS (O2) | 2dd419e |
+| P4 Editing tools | DONE | c84c313 |
+| P5 Zones and paint | DONE | 84f2f5c |
+| P6 Probe and Explain | DONE WITH OPEN PROBLEMS (O3) | 6e47cd5 |
+| P7 Cost and optimizer | DONE WITH OPEN PROBLEMS (O1) | 3c5c7d2 |
+| P8 Suggestions | DONE | 42d670e |
+| P9 Scenarios, files, log, help, finish | DONE WITH OPEN PROBLEMS (O1) | 9fa3e65 |
 
 ### Self-test (`--selftest`, last run on the final build): 19 PASS, 1 FAIL, 0 not run
 
@@ -986,15 +986,15 @@ All 110 assumptions, both deviations (D1 compile order of `Edit.fs`, D2 above) a
 ### How to run
 
 - Once per clone: `dotnet tool restore`, `dotnet paket restore`; once per machine: `dotnet workload install wasm-tools`.
-- Application: `dotnet run --project src/Superserver`, then `http://localhost:8002`. The first build takes a few minutes.
-- Self-test: `dotnet run --project src/Superserver -- --selftest` (also behind Help → "Run self-test").
+- Application: `dotnet run --project src/ViLiteServer`, then `http://localhost:8002`. The first build takes a few minutes.
+- Self-test: `dotnet run --project src/ViLiteServer -- --selftest` (also behind Help → "Run self-test").
 - Smoke test: once `npm install` in `tools/`; then `sh tools/smoke-run.sh` (starts and stops the built server), or `node tools/smoke.js` against a running server. Screenshots go to `out/`.
 - Demo URLs: `/?preset=office&probe=P1&tab=explain`, `/?preset=hall&probe=H1&tab=suggestions&script=applyFirst`, `/?preset=office&tab=scenarios&script=scen1`. Controls, tabs and all URL parameters are in `README.md`.
 
 ### Left behind
 
 - `lightdemo-agent-docs.zip` in the repository root was not touched and is not committed.
-- Temporary files of the run (probe scripts, browser profiles, a content root with one test save and one test log) are in the session scratch folder outside the repository. One cleanup command for `src/Superserver/data/saves` and `data/logs` was refused by the harness and not repeated; those folders are empty of probe files (they do not exist at the moment).
+- Temporary files of the run (probe scripts, browser profiles, a content root with one test save and one test log) are in the session scratch folder outside the repository. One cleanup command for `src/ViLiteServer/data/saves` and `data/logs` was refused by the harness and not repeated; those folders are empty of probe files (they do not exist at the moment).
 
 ## User changes after the build (requested by the user, beyond the original spec)
 
@@ -1037,7 +1037,7 @@ Everything in this section was asked for by the user after the autonomous run an
 **Unchanged.** The simulation grid, all columns, fields, statistics and panels; the hover readout (per texel); paint, which still assigns whole texels; the scene and file format; picking.
 
 **Checks (2026-12-18, final state of F1).**
-- `dotnet build src/Superserver`: 0 errors, no FS warning outside `.g.fs`.
+- `dotnet build src/ViLiteServer`: 0 errors, no FS warning outside `.g.fs`.
 - Self-test: `SUMMARY passed=19 failed=1 notrun=0` (T13, O1). Every T line is identical to the run of the audit except the timings of T17 (`fields+colors after dimming=2.3 ms`, budget 50); T19 still reports `colours=445952 bytes`.
 - Smoke, all 29 cases: 28 PASS, `office-optimize` FAIL (1359 W is not lower than 1264 W, O1). No console error, no page error.
 - Headless probes (Chrome, OpenGL backend), looked at as screenshots: office V1 (default camera and close-up from above), office V0, office V6 from above, office with probe P1 (region and occluder tints), office `paint1` in V0 and V2, hall V1, and a close-up of a stroke painted with the mouse (S-shaped stroke and one dab with the Meeting zone, brush 0.5 m). Bands, zones, classes, region and tints sit where they did before; no texel staircase is left. The first probe ran with `?nocache=true`, so the shader was compiled in the browser.
@@ -1060,3 +1060,15 @@ Requested: eliminate redundancy, raise abstraction, shorten code, minimise comme
 - Checks on the final tree: build 0 errors, no FS warning; self-test `passed=19 failed=1` (T13, O1), every T line equal to the run of F1 except the timings of T17; preset dumps byte-identical; endpoint checks and `--check-explain` pass; smoke 28 of 29 (`office-optimize`, O1) with the result texts of the F1 run; shader cache 5 shipped, 0 compiled at run time.
 - Screenshots of the 29 smoke cases against those of F1, above the status bar: 13 identical; the others differ in 1 to 75 pixels by one level of 255, and in three by the origin cube of the coordinate cross lying above or below the axis lines. Two runs of the same build differ in the same way (the order within one pass is arbitrary), so this is noise of the renderer; a few single pixels differ by one level in every run, from reordered shader arithmetic.
 - Not verified: touch input of the camera, and everything listed as not verified under F1.
+
+### F3 Project renamed to ViLite (2026-12-18)
+
+Requested: remove every reference to the project the scaffold was taken from and the unused files left from it, rename the project and its folder to ViLite, cut the git history before the scaffold commit, make the result `master` and push it to the new repository `aszabo314/ViLite`.
+
+- Names: solution `ViLite.sln`; client `src/ViLite` (`ViLite.fsproj`, namespace `ViLite`); server `src/ViLiteServer` (`ViLiteServer.fsproj`, log category `ViLiteServer`); page title and title of the top bar "ViLite"; the localStorage key of the shader cache version is `vilite_cache_version`. `Lightsim` and the default save name `lightdemo-…` of the SPEC stay.
+- Documentation: README, CLAUDE.md, BINDINGS, META-PROMPT, the prompts and this log name the projects by their present names, also in entries written before the rename (names and paths only; SPEC unchanged). Commit ids in this log are those of the new history.
+- Removed: `Dockerfile`, `docker-compose.yml`, `.dockerignore` (left from the scaffold, never run against this application); the build output of the two renamed projects.
+- Generated files: `Model.g.fs` and `CameraModel.g.fs` through adaptify; `ShaderCache.fs` regenerated, 3 of its 5 keys depend on the namespace.
+- History: the scaffold commit is the root; it and the 18 commits after it keep tree, message, author and dates. Earlier commits are not part of the new repository.
+- Checks: build 0 errors, no FS warning; self-test `passed=19 failed=1` (T13, O1), every T line equal to the run of F1 except the timings of T17; preset dumps byte-identical; endpoint checks and `--check-explain` pass; shader cache 5 shipped, 0 compiled at run time; smoke 28 of 29 (`office-optimize`, O1), result lines equal to the run of F2 except the bench timing.
+- Not verified: `adaptify.cmd`, `precompileShaders.cmd` and `precompileShaders.sh` after the rename (edited, not run); everything listed as not verified under F1 and F2.

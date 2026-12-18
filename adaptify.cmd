@@ -1,1 +1,1 @@
-dotnet adaptify --local --force ./src/Superprojekt/Superprojekt.fsproj
+dotnet adaptify --local --force ./src/ViLite/ViLite.fsproj

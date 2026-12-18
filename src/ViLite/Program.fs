@@ -1,7 +1,7 @@
 open Aardworx.WebAssembly.Dom
 open Aardworx.Rendering.WebGL
 open Aardworx.WebAssembly
-open Superprojekt
+open ViLite
 open System.Reflection
 open Microsoft.JSInterop
 
@@ -21,13 +21,13 @@ let main _ =
         | Some (Some "true") ->
             JSRuntime.Instance.InvokeVoid "localStorage.clear"
         | _ ->
-            match LocalStorage.TryGet "super_cache_version" with
+            match LocalStorage.TryGet "vilite_cache_version" with
             | Some v when v = version -> ()
             | _ ->
                 JSRuntime.Instance.InvokeVoid "localStorage.clear"
                 for k, v in ShaderCache.cacheContent do
                     LocalStorage.Set(k, v)
-                LocalStorage.Set("super_cache_version", version)
+                LocalStorage.Set("vilite_cache_version", version)
 
         let gl = new WebGLApplication(CommandStreamMode.Managed, false)
         Boot.run gl App.app

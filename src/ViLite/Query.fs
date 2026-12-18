@@ -1,4 +1,4 @@
-namespace Superprojekt
+namespace ViLite
 
 module Query =
 

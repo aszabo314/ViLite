@@ -1,11 +1,11 @@
-namespace Superprojekt
+namespace ViLite
 
 open Aardvark.Base
 open Aardvark.Rendering
 open FSharp.Data.Adaptive
 open Aardvark.Dom
 open Adaptify
-open Superprojekt
+open ViLite
 open Lightsim
 
 module View =

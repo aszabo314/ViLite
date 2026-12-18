@@ -1,8 +1,8 @@
-# BINDINGS: the design spec on the Superprojekt scaffold
+# BINDINGS: the design spec on the project scaffold
 
 ## 1. Purpose and precedence
 
-This file binds `docs/SPEC.md` to the Superprojekt scaffold. It resolves SPEC section 13.1 and amends the SPEC where the scaffold requires it.
+This file binds `docs/SPEC.md` to the scaffold of this repository. It resolves SPEC section 13.1 and amends the SPEC where the scaffold requires it.
 
 - Process (order of work, autonomy, stopping, logging): `docs/META-PROMPT.md`.
 - Behaviour of the application: this file first, then `docs/SPEC.md`.
@@ -30,11 +30,11 @@ Commands:
 
 | Purpose | Command |
 | --- | --- |
-| Build shared library and server | `dotnet build src/Superserver` |
-| Type check of the client, about 30 s | `dotnet build src/Superprojekt/Superprojekt.fsproj -p:WasmBuildNative=false` |
+| Build shared library and server | `dotnet build src/ViLiteServer` |
+| Type check of the client, about 30 s | `dotnet build src/ViLite/ViLite.fsproj -p:WasmBuildNative=false` |
 | Regenerate adaptive model code after editing a model file | `./adaptify.sh` or `adaptify.cmd` |
-| Self-test | `dotnet run --project src/Superserver -- --selftest` |
-| Run the application | `dotnet run --project src/Superserver`, then `http://localhost:8002` |
+| Self-test | `dotnet run --project src/ViLiteServer -- --selftest` |
+| Run the application | `dotnet run --project src/ViLiteServer`, then `http://localhost:8002` |
 | Browser smoke test, server running | `node tools/smoke.js` |
 
 The structure of `WORKLOG.md` is defined in META-PROMPT section 5.
@@ -48,8 +48,8 @@ The numeric code lives in one shared library. The server runs its heavy parts. T
 | Location | Role | Rules |
 | --- | --- | --- |
 | `src/Lightsim` | New F# library, `net8.0`. All numeric logic, state functions, JSON, presets, self-test. | No package dependency. No Aardvark types. No reflection-based serialization. Plain records and flat arrays. |
-| `src/Superserver` | Runs the heavy functions behind HTTP endpoints. Hosts the client. Runs the self-test from the command line. Stores save files and logs. | Stateless per request, with a bounded cache (section 4.3). Every handler inside `QueryHandlers.tryQuery`. |
-| `src/Superprojekt` | View and interaction. Owns the scene state. Computes every quantity that is a linear combination of the stored columns. | Never calls a server-only module. Elm-style rules of `CLAUDE.md`. |
+| `src/ViLiteServer` | Runs the heavy functions behind HTTP endpoints. Hosts the client. Runs the self-test from the command line. Stores save files and logs. | Stateless per request, with a bounded cache (section 4.3). Every handler inside `QueryHandlers.tryQuery`. |
+| `src/ViLite` | View and interaction. Owns the scene state. Computes every quantity that is a linear combination of the stored columns. | Never calls a server-only module. Elm-style rules of `CLAUDE.md`. |
 
 ### 3.2 Who runs what
 
@@ -292,9 +292,9 @@ This file was written from `CLAUDE.md` and `README.md` without access to the sou
 | 7 | A binary HTTP response can be read as a byte array on the client. | Mesh fetch in `MeshData.fs` | Base64 inside JSON. |
 | 8 | Dom pointer handlers with pointer capture work on the main render control. | `GuiPanes.cam2dAtts` in `scaffold-reference/`, gotchas in `CLAUDE.md` | `Sg` pointer events with the depth gate of `CLAUDE.md`. |
 | 9 | `GuiOverlays.colorLegend` accepts arbitrary stops and ticks. | `GuiOverlays.fs` and its JS | A legend built from `div` elements. |
-| 10 | The client project can reference a plain `net8.0` F# library. | `Superprojekt.fsproj` | Include the Lightsim source files in both projects as linked compile items. |
+| 10 | The client project can reference a plain `net8.0` F# library. | `ViLite.fsproj` | Include the Lightsim source files in both projects as linked compile items. |
 | 11 | URL parameters can be read at start. | Handling of `?dataset=` and `?nocache=` | The smoke script clicks the element ids instead. |
-| 12 | puppeteer is installed for `precompile.js`. | `src/Superserver/precompile.js`, package files | Install it under `tools/`. Without network: smoke test NOT RUN. |
+| 12 | puppeteer is installed for `precompile.js`. | `src/ViLiteServer/precompile.js`, package files | Install it under `tools/`. Without network: smoke test NOT RUN. |
 | 13 | The server has a writable `data` folder under its content root. | `Program.fs` | A folder next to the executable. |
 
 ## 10. Self-test and smoke test
@@ -315,7 +315,7 @@ This file was written from `CLAUDE.md` and `README.md` without access to the sou
 
 ### 10.2 Smoke test
 
-- `tools/smoke.js`, puppeteer, modelled on `src/Superserver/precompile.js`. Argument: base URL, default `http://localhost:8002`.
+- `tools/smoke.js`, puppeteer, modelled on `src/ViLiteServer/precompile.js`. Argument: base URL, default `http://localhost:8002`.
 - The script holds a list of cases. A case is a name plus URL parameters (section 8).
 - Per case: open the page, wait for `#loading-done` (timeout 180 s) and for an empty `#status-busy`, fail on any console error, page error or failed request, save `out/smoke-<name>.png`.
 - With `bench=1`: read `#bench`. FAIL if the value exceeds 100 ms.

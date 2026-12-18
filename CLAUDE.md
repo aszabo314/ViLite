@@ -1,10 +1,10 @@
-# Light demonstrator — assistant notes
+# ViLite — assistant notes
 
-A throwaway lighting-design demonstrator (shadow explanation, cost of upkeep, edit prediction, scenarios) on a synthetic scene of axis-aligned boxes, built on the Superprojekt scaffold.
+A throwaway lighting-design demonstrator (shadow explanation, cost of upkeep, edit prediction, scenarios) on a synthetic scene of axis-aligned boxes, built on a Blazor WASM and Aardvark.Dom scaffold.
 
 - **Lightsim** — plain F# library, `net8.0`, no packages. All numeric logic, state functions, JSON, presets, self-test.
-- **Superserver** — ASP.NET Core + Giraffe. Runs the heavy Lightsim functions behind HTTP endpoints, hosts the WASM client, runs the self-test from the command line, stores save files and logs. Dev: `http://localhost:8002`.
-- **Superprojekt** — Blazor WASM client. Aardvark.Dom Elm-style architecture, WebGL2 rendering. Owns the scene state; computes only what is a linear combination of the stored columns.
+- **ViLiteServer** — ASP.NET Core + Giraffe. Runs the heavy Lightsim functions behind HTTP endpoints, hosts the WASM client, runs the self-test from the command line, stores save files and logs. Dev: `http://localhost:8002`.
+- **ViLite** — Blazor WASM client. Aardvark.Dom Elm-style architecture, WebGL2 rendering. Owns the scene state; computes only what is a linear combination of the stored columns.
 
 ## Prototype
 
@@ -17,16 +17,16 @@ A throwaway lighting-design demonstrator (shadow explanation, cost of upkeep, ed
 
 | Purpose | Command |
 | --- | --- |
-| Build shared library and server | `dotnet build src/Superserver` |
-| Type check of the client, about 30 s | `dotnet build src/Superprojekt/Superprojekt.fsproj -p:WasmBuildNative=false` |
+| Build shared library and server | `dotnet build src/ViLiteServer` |
+| Type check of the client, about 30 s | `dotnet build src/ViLite/ViLite.fsproj -p:WasmBuildNative=false` |
 | Regenerate adaptive model code after editing a model file | `./adaptify.sh` or `adaptify.cmd` |
-| Self-test | `dotnet run --project src/Superserver -- --selftest` |
-| Run the application | `dotnet run --project src/Superserver`, then `http://localhost:8002` |
+| Self-test | `dotnet run --project src/ViLiteServer -- --selftest` |
+| Run the application | `dotnet run --project src/ViLiteServer`, then `http://localhost:8002` |
 | Browser smoke test, server running | `node tools/smoke.js` (once: `npm install` in `tools/`; on macOS the browser runs with `--use-angle=gl`, `SMOKE_ANGLE` overrides) |
 | Browser smoke test, starts and stops the built server itself | `sh tools/smoke-run.sh [case ...]` |
 | Run a message script after load (`UpdateHelpers.Script`: `edit1`, `paint1`, `previewSB1`, `optimize1`, `applyFirst`, `scen1`), marker `#script-done` | `http://localhost:8002/?preset=office&script=edit1` |
-| Scene JSON of a preset | `dotnet run --project src/Superserver -- --dump-preset office` |
-| Occluder shares of the server against the library, server running | `dotnet run --no-build --project src/Superserver -- --check-explain [url]` |
+| Scene JSON of a preset | `dotnet run --project src/ViLiteServer -- --dump-preset office` |
+| Occluder shares of the server against the library, server running | `dotnet run --no-build --project src/ViLiteServer -- --check-explain [url]` |
 
 ## Style
 
@@ -151,7 +151,7 @@ Patterns to maintain:
 - `QueryHandlers.tryQuery` is the one error shell: malformed body → 400, missing item → 404, anything else → 500. Wrap every new query handler in it.
 - For queries that scale with scene size: batch instead of issuing per-item requests, parallelise the inner loop on the server (`Parallel.For`, every iteration writes only its own slots), and debounce user-driven triggers with a generation counter — at most one fetch in flight per invalidation.
 - Endpoints without consumers get deleted; don't add one without a consumer.
-- Save files live in `data/saves`, exported logs in `data/logs`, both under the content root (`src/Superserver` under `dotnet run`) and both git-ignored.
+- Save files live in `data/saves`, exported logs in `data/logs`, both under the content root (`src/ViLiteServer` under `dotnet run`) and both git-ignored.
 
 | Endpoint | Body → answer | Consumer |
 | --- | --- | --- |
@@ -193,7 +193,7 @@ A change that leaves the columns of every light valid (dimming, lock, zones, pai
 
 Zones are referenced by index in memory (`Fields.Zone`, `Box.FaceZones`, `RoomPaint`) and by id in JSON. "Target met" is `Fields.met` everywhere (relative tolerance `MET_TOL`).
 
-## Client compile order (`Superprojekt.fsproj`)
+## Client compile order (`ViLite.fsproj`)
 
 ```
 Api.fs                 ApiConfig (API base, URL parameters), shared Http.client
@@ -215,7 +215,7 @@ View.fs                view function, frustum, keys + App module
 ShaderCache.fs / Program.fs
 ```
 
-## Server compile order (`Superserver.fsproj`)
+## Server compile order (`ViLiteServer.fsproj`)
 
 ```
 SimCache.fs          bounded caches for geometry data and per-light columns
@@ -229,8 +229,7 @@ Program.fs           ASP.NET startup; switches --selftest, --dump-preset, --chec
 - Client: `Microsoft.NET.Sdk.BlazorWebAssembly`, `net8.0`, `WasmBuildNative=true`, `LocalAdaptify=true`; a PostBuild target runs `fshadeaot` (the path is quoted — the repo may live in a folder with spaces). Quick type-check: build with `-p:WasmBuildNative=false` (~30 s).
 - Server: `Microsoft.NET.Sdk.Web`, `net8.0`; references the client project for static hosting, so building or publishing the server builds the client. Dev port 8002 (launchSettings).
 - Packages come through Paket; a fresh clone needs `dotnet tool restore` and `dotnet paket restore` before the first build.
-- `precompileShaders.cmd`/`.sh` regenerate `ShaderCache.fs` (puppeteer drives a server on :5432; `src/Superserver/precompile.js` waits for `#loading-done`). `Program.fs` seeds the browser's localStorage from it once per assembly version; `?nocache=true` clears it.
-- `Dockerfile` and `docker-compose.yml` are left over from the scaffold and have not been run against this application.
+- `precompileShaders.cmd`/`.sh` regenerate `ShaderCache.fs` (puppeteer drives a server on :5432; `src/ViLiteServer/precompile.js` waits for `#loading-done`). `Program.fs` seeds the browser's localStorage from it once per assembly version; `?nocache=true` clears it.
 - **Headless Chrome on a Mac whose display sleeps**: with the Metal backend of ANGLE the page presents one frame and then gets no animation frame any more, so it never reaches `#loading-done`. `tools/smoke.js` therefore starts the browser with `--use-angle=gl` on macOS. Any other puppeteer script on such a machine needs the same flag.
 
 ## F# pitfalls

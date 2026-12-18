@@ -31,5 +31,5 @@ out/
 node_modules/
 
 # Files written by the running server
-src/Superserver/data/saves/
-src/Superserver/data/logs/
+src/ViLiteServer/data/saves/
+src/ViLiteServer/data/logs/

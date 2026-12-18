@@ -1,8 +1,8 @@
-namespace Superprojekt
+namespace ViLite
 
 open Aardvark.Base
 open Aardvark.Dom
-open Superprojekt
+open ViLite
 open UpdateHelpers
 open Lightsim
 

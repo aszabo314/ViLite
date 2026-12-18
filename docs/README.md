@@ -2,7 +2,7 @@
 
 Version 2026-12-16.
 
-This folder holds everything a coding agent needs to build the Light demonstrator on the Superprojekt scaffold in one autonomous run: the design spec, the bindings to the scaffold, ten work packages and the meta-prompt that defines the process.
+This folder holds everything a coding agent needs to build the Light demonstrator on the project scaffold in one autonomous run: the design spec, the bindings to the scaffold, ten work packages and the meta-prompt that defines the process.
 
 ## 1. Contents
 
@@ -67,7 +67,7 @@ The bindings file resolves section 13.1 of the spec against the scaffold. These 
 | Camera | The orbit controller of the scaffold is kept. The left button is handed to the tools. | Reuse. |
 | Look | Light theme and CSS of the scaffold. Data colors (color maps, classes, zones, light types) from the spec. | Scaffold style rule. |
 | Files | Save, load and log export use folders on the server. | Uses the existing HTTP plumbing. No browser file dialogs. |
-| Self-test | `dotnet run --project src/Superserver -- --selftest`. It runs the shared library natively. | The numeric tests need no browser. |
+| Self-test | `dotnet run --project src/ViLiteServer -- --selftest`. It runs the shared library natively. | The numeric tests need no browser. |
 | UI check | A puppeteer script `tools/smoke.js`: load, console errors, screenshots, timing. | The framework pitfalls listed in CLAUDE.md only show in a browser. |
 | Order of work | All numeric logic first (P1, P2), then server and viewer (P3), then one UI feature group per prompt. | The automatically verifiable part is finished before the part that is hard to verify. |
 

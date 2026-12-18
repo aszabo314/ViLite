@@ -1,10 +1,10 @@
-# Light demonstrator
+# ViLite
 
-A throwaway lighting-design demonstrator on a synthetic scene of axis-aligned boxes: shadow explanation, cost of upkeep, edit prediction and scenarios. It is built on the Superprojekt scaffold.
+A throwaway lighting-design demonstrator on a synthetic scene of axis-aligned boxes: shadow explanation, cost of upkeep, edit prediction and scenarios. It is built on a Blazor WebAssembly and Aardvark.Dom scaffold.
 
 - **Lightsim** (`src/Lightsim`) — plain F# library: scene model, simulation, analysis, state functions, JSON, presets, self-test.
-- **Superserver** (`src/Superserver`) — ASP.NET Core + Giraffe. Runs the heavy Lightsim functions behind HTTP endpoints, hosts the client, stores save files and logs, runs the self-test.
-- **Superprojekt** (`src/Superprojekt`) — Blazor WebAssembly client. Aardvark.Dom Elm-style architecture, WebGL2 rendering.
+- **ViLiteServer** (`src/ViLiteServer`) — ASP.NET Core + Giraffe. Runs the heavy Lightsim functions behind HTTP endpoints, hosts the client, stores save files and logs, runs the self-test.
+- **ViLite** (`src/ViLite`) — Blazor WebAssembly client. Aardvark.Dom Elm-style architecture, WebGL2 rendering.
 
 The design is in `docs/SPEC.md`, its binding to this code base in `docs/BINDINGS.md`. `WORKLOG.md` records the state of the build, deviations and open problems. `CLAUDE.md` holds the rules and pitfalls of the code base.
 
@@ -21,12 +21,12 @@ dotnet paket restore                 # once per clone
 ## Run the application
 
 ```sh
-dotnet run --project src/Superserver
+dotnet run --project src/ViLiteServer
 ```
 
 Open `http://localhost:8002`. The server project references the client, so one build produces both; the first build links the native WASM runtime and takes a few minutes.
 
-Save files are written to `src/Superserver/data/saves`, exported session logs to `src/Superserver/data/logs`.
+Save files are written to `src/ViLiteServer/data/saves`, exported session logs to `src/ViLiteServer/data/logs`.
 
 ## The screen
 
@@ -118,7 +118,7 @@ Example: `http://localhost:8002/?preset=hall&probe=H1&tab=suggestions&script=app
 ## Run the self-test
 
 ```sh
-dotnet run --project src/Superserver -- --selftest
+dotnet run --project src/ViLiteServer -- --selftest
 ```
 
 Prints one line per test and a `SUMMARY` line; the exit code is 0 when no test failed. The web host does not start. The same text is behind "Run self-test" in the help overlay (`GET /api/selftest`).
@@ -127,7 +127,7 @@ Prints one line per test and a `SUMMARY` line; the exit code is 0 when no test f
 
 ```sh
 cd tools && npm install && cd ..     # once: puppeteer-core
-dotnet run --project src/Superserver # in another terminal
+dotnet run --project src/ViLiteServer # in another terminal
 node tools/smoke.js                  # optional arguments: base URL, case names
 ```
 
@@ -138,6 +138,6 @@ The script opens each case in headless Chrome, fails on console errors, page err
 ## Development
 
 - **Model changes**: edit `Model.fs` (or `CameraModel.fs`), then run `./adaptify.sh` / `adaptify.cmd` to regenerate the `.g.fs` files. Never edit those by hand.
-- **Type check**: `dotnet build src/Superprojekt/Superprojekt.fsproj -p:WasmBuildNative=false` skips the native link (~30 s).
+- **Type check**: `dotnet build src/ViLite/ViLite.fsproj -p:WasmBuildNative=false` skips the native link (~30 s).
 - **Shader changes**: neither the F# build nor the shader AOT step can prove a shader compiles to WebGL2 — load the page in a browser and check the console (the smoke test does this).
-- **Shader cache**: `precompileShaders.cmd` / `.sh` regenerates `src/Superprojekt/ShaderCache.fs`, which seeds the browser's shader cache on first visit. A stale cache is not an error — a missing shader just compiles at runtime.
+- **Shader cache**: `precompileShaders.cmd` / `.sh` regenerates `src/ViLite/ShaderCache.fs`, which seeds the browser's shader cache on first visit. A stale cache is not an error — a missing shader just compiles at runtime.

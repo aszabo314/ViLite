@@ -11,7 +11,7 @@ open Lightsim
 
 let tryQuery (name : string) (body : HttpContext -> Task<HttpHandler>) : HttpHandler =
     fun next ctx -> task {
-        let log = ctx.GetLogger "Superserver"
+        let log = ctx.GetLogger "ViLiteServer"
         try
             let! h = body ctx
             return! h next ctx

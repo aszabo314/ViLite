@@ -13,7 +13,7 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\Lightsim\Lightsim.fsproj" />
-    <ProjectReference Include="..\Superprojekt\Superprojekt.fsproj" />
+    <ProjectReference Include="..\ViLite\ViLite.fsproj" />
   </ItemGroup>
   <Import Project="..\..\.paket\Paket.Restore.targets" />
 </Project>

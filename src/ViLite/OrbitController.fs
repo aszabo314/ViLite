@@ -1,10 +1,10 @@
-namespace Superprojekt
+namespace ViLite
 
 open Aardvark.Base
 open FSharp.Data.Adaptive
 open Aardvark.Rendering
 open Aardvark.Application
-open Superprojekt
+open ViLite
 open Aardvark.Dom
 
 type OrbitMessage =

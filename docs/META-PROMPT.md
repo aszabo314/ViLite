@@ -1,6 +1,6 @@
 # META-PROMPT: autonomous build of the Light demonstrator
 
-You implement the Light demonstrator on the Superprojekt scaffold in this repository. This file defines how to read the project description, how to work through the prompts, when to stop, and how to log. Read it completely before anything else.
+You implement the Light demonstrator on the scaffold in this repository. This file defines how to read the project description, how to work through the prompts, when to stop, and how to log. Read it completely before anything else.
 
 ## 1. Reading the project description
 

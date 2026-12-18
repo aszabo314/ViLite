@@ -1,4 +1,4 @@
-namespace Superprojekt
+namespace ViLite
 
 open FSharp.Data.Adaptive
 open Aardvark.Dom
@@ -35,7 +35,7 @@ module GuiTopBar =
             Primitives.tbButton id hint enabled text (fun () -> env.Emit [msg])
         div {
             Class "top-bar"
-            span { Class "tb-title"; "Light demonstrator" }
+            span { Class "tb-title"; "ViLite" }
             Primitives.menu (AVal.constant "Preset") presets
             span { Class "tb-sep" }
             toolButton "tool-select" "Select" "Select and move (V)" SelectTool

@@ -1,4 +1,4 @@
-namespace Superprojekt
+namespace ViLite
 
 open Aardvark.Base
 open Aardvark.Rendering

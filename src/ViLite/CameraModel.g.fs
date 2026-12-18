@@ -4,12 +4,12 @@
 #nowarn "66" // upcast is unncecessary
 #nowarn "1337" // internal types
 #nowarn "1182" // value is unused
-namespace rec Superprojekt
+namespace rec ViLite
 
 open System
 open FSharp.Data.Adaptive
 open Adaptify
-open Superprojekt
+open ViLite
 [<System.Diagnostics.CodeAnalysis.SuppressMessage("NameConventions", "*")>]
 type AdaptiveOrbitState(value : OrbitState) =
     let _center_ = FSharp.Data.Adaptive.cval(value.center)
